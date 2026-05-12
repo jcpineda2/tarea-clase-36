@@ -1,0 +1,20 @@
+{
+  "name": "fs-2-36",
+  "version": "1.0.0",
+  "description": "Esto es una pruebaa para usar MVC desde el backend con ExpressJs",
+  "license": "MIT",
+  "author": "Jonathan Pineda",
+  "main": "index.js",
+  "type": "module",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "dev": "node --watch index.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.6",
+    "dotenv": "^17.4.2",
+    "express": "^5.2.1",
+    "path": "^0.12.7",
+    "zod": "^4.4.3"
+  }
+}
