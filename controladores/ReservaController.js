@@ -1,5 +1,6 @@
-const reservas = [
+let reservas = [
     {
+        id: 1,
         lugar: "Rakiura",
         nombre: "Jonathan Pineda",
         fechaInicio: "2026-02-06",
@@ -25,6 +26,7 @@ export const reservar = function (peticion, respuesta) {
     } = peticion.body
 
     reservas.push({
+        id: reservas.length + 1,
         lugar: lugar,
         nombre: solicitante,
         fechaInicio: fecha_ini,
@@ -34,9 +36,31 @@ export const reservar = function (peticion, respuesta) {
     })
     respuesta.status(201).json({
         "mensaje": "Reserva creada",
-        "datos":{
-            solicitante:solicitante,
+        "datos": {
+            solicitante: solicitante,
             lugar,
+            id: reservas.length
         }
     })
+}
+
+export const actualizarReserva = (peticion, respuesta) => {
+
+}
+
+export const detalleReserva = (peticion, respuesta) => {
+    const { id } = peticion.params
+    respuesta.send(
+        ...reservas.filter((reserva) => id == reserva.id)
+    )
+}
+
+export const quitarReserva = (peticion, respuesta) => {
+    const { id } = peticion.params
+    reservas =[...reservas.filter((reserva) => id !== reserva.id)]
+    respuesta.send(
+        {
+            mensaje: `Reserva #${id} eliminada`
+        }
+    )
 }
