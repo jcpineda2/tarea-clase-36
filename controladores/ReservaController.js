@@ -1,3 +1,15 @@
+import * as z from "zod"
+
+const ReservaEsquema = z.object(
+    {
+        lugar: z.string(),
+        solicitante: z.string(),
+        fecha_ini: z.iso.date(),
+        fecha_fin: z.iso.date(),
+        hora_ini: z.string(),
+        hora_fin: z.string(),
+    }
+)
 let reservas = [
     {
         id: 1,
@@ -25,23 +37,51 @@ export const reservar = function (peticion, respuesta) {
         hora_fin,
     } = peticion.body
 
-    reservas.push({
-        id: reservas.length + 1,
+    const datosComprobar = {
+        lugar,
+        solicitante,
+        fecha_ini,
+        fecha_fin,
+        hora_ini,
+        hora_fin,
+    }
+
+    const datos = {
         lugar: lugar,
         nombre: solicitante,
         fechaInicio: fecha_ini,
         fechaFin: fecha_fin,
         horaInicio: hora_ini,
         horaFin: hora_fin
-    })
-    respuesta.status(201).json({
-        "mensaje": "Reserva creada",
-        "datos": {
-            solicitante: solicitante,
-            lugar,
-            id: reservas.length
-        }
-    })
+    }
+    try {
+        ReservaEsquema.parse(datosComprobar)
+
+        reservas.push({
+            id: reservas.length + 1,
+            ...datos
+        })
+        respuesta.status(201).json({
+            "mensaje": "Reserva creada",
+            "datos": {
+                solicitante: solicitante,
+                lugar,
+                id: reservas.length
+            }
+        })
+    } catch (error) {
+        const detalles = JSON.parse(error.message)
+        const detallesUsar= detalles.map(err=>({
+            campo:err.path.join('.'),
+            mensaje: err.message
+        }))
+        respuesta.status(400).json({
+            "mensaje": "Petición icompleta",
+            "datos": {
+                errores: detalles
+            }
+        })
+    }
 }
 
 export const actualizarReserva = (peticion, respuesta) => {
@@ -58,19 +98,19 @@ export const actualizarReserva = (peticion, respuesta) => {
     } = peticion.body
 
 
-    reservas.splice(posicion,1,{
+    reservas.splice(posicion, 1, {
         id,
         lugar,
         nombre: solicitante,
         fechaFin: fecha_fin,
-        fechaInicio:fecha_ini,
+        fechaInicio: fecha_ini,
         horaFin: hora_fin,
         horaInicio: hora_ini
     })
-    
+
     respuesta.send(
         {
-            mensaje:` Reserva #${id} modificada `
+            mensaje: ` Reserva #${id} modificada `
         }
     )
 
@@ -86,10 +126,10 @@ export const detalleReserva = (peticion, respuesta) => {
 export const quitarReserva = (peticion, respuesta) => {
     const { id } = peticion.params
     const posicion = reservas = findIndex((reserva) => id == reserva.id)
-    reservas.splice(posicion,1)
-        respuesta.send(
-            {
-                mensaje: `Reserva #${id} eliminada`
-            }
-        )
+    reservas.splice(posicion, 1)
+    respuesta.send(
+        {
+            mensaje: `Reserva #${id} eliminada`
+        }
+    )
 }
