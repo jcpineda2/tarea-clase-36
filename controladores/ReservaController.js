@@ -45,6 +45,34 @@ export const reservar = function (peticion, respuesta) {
 }
 
 export const actualizarReserva = (peticion, respuesta) => {
+    const { id } = peticion.params
+    const posicion = reservas.findIndex((reserva) => id == reserva.id)
+
+    const {
+        lugar,
+        solicitante,
+        fecha_ini,
+        fecha_fin,
+        hora_ini,
+        hora_fin
+    } = peticion.body
+
+
+    reservas.splice(posicion,1,{
+        id,
+        lugar,
+        nombre: solicitante,
+        fechaFin: fecha_fin,
+        fechaInicio:fecha_ini,
+        horaFin: hora_fin,
+        horaInicio: hora_ini
+    })
+    
+    respuesta.send(
+        {
+            mensaje:` Reserva #${id} modificada `
+        }
+    )
 
 }
 
@@ -57,10 +85,11 @@ export const detalleReserva = (peticion, respuesta) => {
 
 export const quitarReserva = (peticion, respuesta) => {
     const { id } = peticion.params
-    reservas =[...reservas.filter((reserva) => id !== reserva.id)]
-    respuesta.send(
-        {
-            mensaje: `Reserva #${id} eliminada`
-        }
-    )
+    const posicion = reservas = findIndex((reserva) => id == reserva.id)
+    reservas.splice(posicion,1)
+        respuesta.send(
+            {
+                mensaje: `Reserva #${id} eliminada`
+            }
+        )
 }
